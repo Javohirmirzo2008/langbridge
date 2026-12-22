@@ -1,15 +1,10 @@
 (() => {
-  const telegram = window.Telegram?.WebApp;
-  telegram?.ready();
-  telegram?.expand();
-
   const main = document.getElementById("main-content");
   const nav = document.getElementById("bottom-nav");
   const apiOrigin = document.querySelector('meta[name="langbridge-api"]')?.content || "";
-  if (!telegram?.initData) {
-    document.getElementById("refresh-button").hidden = true;
-    return;
-  }
+  const refresh = document.getElementById("refresh-button");
+  refresh.hidden = true;
+  let initData = "";
   const modalRoot = document.getElementById("modal-root");
   const toast = document.getElementById("toast");
   const state = { data: null, tab: "overview", query: "", period: "day", reportDate: "" };
@@ -25,19 +20,32 @@
 
   async function api(path, body) {
     const isFormData = body instanceof FormData;
-    const response = await fetch(apiOrigin + path, {
-      redirect: "error",
-      method: body === undefined ? "GET" : "POST",
-      headers: {
-        Authorization: `tma ${telegram?.initData || ""}`,
-        ...(body === undefined || isFormData ? {} : { "Content-Type": "application/json" }),
-      },
-      cache: "no-store",
-      body: body === undefined ? undefined : (isFormData ? body : JSON.stringify(body)),
-    });
-    const payload = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(payload.error || "So‘rovni bajarib bo‘lmadi.");
-    return payload;
+    // Only time out reads. A timed-out submission might already have been saved.
+    const controller = body === undefined ? new AbortController() : null;
+    const timer = controller && setTimeout(() => controller.abort(), 12000);
+    try {
+      const response = await fetch(apiOrigin + path, {
+        redirect: "error",
+        method: body === undefined ? "GET" : "POST",
+        headers: {
+          Authorization: `tma ${initData}`,
+          ...(body === undefined || isFormData ? {} : { "Content-Type": "application/json" }),
+        },
+        cache: "no-store",
+        signal: controller?.signal,
+        body: body === undefined ? undefined : (isFormData ? body : JSON.stringify(body)),
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "So‘rovni bajarib bo‘lmadi.");
+      return payload;
+    } catch (error) {
+      if (controller && (controller.signal.aborted || error instanceof TypeError || error instanceof SyntaxError)) {
+        throw new Error("Server bilan aloqa uzildi. Internetni tekshirib, qayta urinib ko‘ring.");
+      }
+      throw error;
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   function showToast(message) {
@@ -386,10 +394,9 @@
     }
   }
 
-  document.getElementById("refresh-button").addEventListener("click", () => load());
+  refresh.addEventListener("click", () => load());
   document.addEventListener("visibilitychange", refreshNewDay);
   window.addEventListener("pageshow", refreshNewDay);
-  telegram?.onEvent?.("activated", refreshNewDay);
   nav.addEventListener("click", (event) => {
     const button = event.target.closest("[data-tab]");
     if (!button) return;
@@ -412,7 +419,16 @@
       return;
     }
     const retry = event.target.closest("#retry-button");
-    if (retry) return load();
+    if (retry) {
+      // Refresh the endpoint in cached GitHub Pages HTML, preserving Telegram's launch fragment.
+      if (apiOrigin && location.hash.includes("tgWebAppData=")) {
+        const url = new URL(location.href);
+        url.searchParams.set("v", String(Date.now()));
+        location.replace(url.href);
+        return;
+      }
+      return load();
+    }
     const tabButton = event.target.closest("[data-tab]");
     if (tabButton) {
       state.tab = tabButton.dataset.tab;
@@ -496,5 +512,30 @@
     }
   });
 
-  load();
+  function start(raw) {
+    if (!raw || initData) return;
+    initData = raw;
+    refresh.hidden = false;
+    load();
+  }
+
+  // Pass the signed string through unchanged. Only the server authenticates the user.
+  start(new URLSearchParams(location.hash.slice(1)).get("tgWebAppData"));
+  function connectTelegram() {
+    const app = window.Telegram?.WebApp;
+    if (!app) return;
+    start(app.initData);
+    app.ready();
+    app.expand();
+    app.onEvent?.("activated", refreshNewDay);
+  }
+
+  // Allow the WebView to finish loading even if telegram.org is slow.
+  window.addEventListener("load", () => {
+    if (window.Telegram?.WebApp) return connectTelegram();
+    const sdk = document.createElement("script");
+    sdk.src = "https://telegram.org/js/telegram-web-app.js?65";
+    sdk.onload = connectTelegram;
+    document.head.append(sdk);
+  }, { once: true });
 })();
