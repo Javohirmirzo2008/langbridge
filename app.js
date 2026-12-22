@@ -132,7 +132,8 @@
   function overviewView() {
     const { admin, stats, applications, newUsers, today } = state.data;
     const recent = applications.filter((item) => item.local_day === today).slice(0, 4);
-    return `<section class="hero-card">
+    return `<section class="hero-card dashboard-summary">
+      <div class="bridge-art" aria-hidden="true"></div>
       <p>Assalomu alaykum, ${escapeHtml(admin.firstName)}!</p>
       <h2>Bugungi arizalar</h2>
       <p>${formatDay(today)} · Toshkent vaqti bilan 00:00 dan</p>
@@ -358,7 +359,7 @@
       clearTimeout(midnightTimer);
       state.data = null;
       nav.hidden = true;
-      main.innerHTML = `<section class="state-card"><div class="brand-mark" style="margin:auto">L</div><strong>Admin panel ochilmadi</strong><span>${escapeHtml(error.message)}</span><span>Telegramdagi @lengbridgebot ichidan, admin akkauntingiz bilan oching.</span><button class="button secondary" id="retry-button" type="button">Qayta urinish</button></section>`;
+      main.innerHTML = `<section class="state-card"><strong>Admin panel ochilmadi</strong><span>${escapeHtml(error.message)}</span><span>Telegramdagi @lengbridgebot ichidan, admin akkauntingiz bilan oching.</span><button class="button" id="retry-button" type="button">Qayta urinish</button></section>`;
     }
   }
 
@@ -527,6 +528,8 @@
     start(app.initData);
     app.ready();
     app.expand();
+    if (app.isVersionAtLeast?.("6.9")) app.setHeaderColor("#ffc321");
+    if (app.isVersionAtLeast?.("6.1")) app.setBackgroundColor("#faf8f1");
     app.onEvent?.("activated", refreshNewDay);
   }
 
