@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f4f7ff" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Langbridge — ariza</title>
+    <link rel="stylesheet" href="../apply.css" />
+    <script src="https://telegram.org/js/telegram-web-app.js?65"></script>
+    <script defer src="../apply.js"></script>
+    <meta name="langbridge-api" content="https://ordered-wesley-automated-practical.trycloudflare.com" />
+  </head>
+  <body>
+    <main class="page-shell">
+      <header class="brand-row">
+        <div class="brand-mark" aria-hidden="true">L</div>
+        <div>
+          <p class="eyebrow">LANGBRIDGE LEARNING CENTER</p>
+          <h1 data-i18n="title">O‘qishga ariza</h1>
+        </div>
+      </header>
+
+      <section class="intro-card">
+        <div class="intro-icon" aria-hidden="true">✦</div>
+        <div>
+          <h2 data-i18n="welcome">Kelajagingiz uchun ilk qadam</h2>
+          <p data-i18n="intro">Ma’lumotlaringizni kiriting. Administratorlar 24 soat ichida siz bilan bog‘lanishadi.</p>
+        </div>
+      </section>
+
+      <div class="language-picker" role="group" aria-label="Language">
+        <button type="button" data-language="uz" class="active">O‘zbekcha</button>
+        <button type="button" data-language="ru">Русский</button>
+        <button type="button" data-language="en">English</button>
+      </div>
+
+      <section id="telegram-entry" class="application-form">
+        <h2 data-i18n="available">Kurslarimiz</h2>
+        <ul id="course-list"></ul>
+        <p data-i18n="telegram">Ariza berish uchun Telegramda botni oching va «Ariza / Apply» tugmasini bosing.</p>
+        <a class="submit-button" href="https://t.me/lengbridgebot?start=apply">
+          <span data-i18n="open">Telegramda ochish</span>
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M2.4 10.6 20.6 3c1.1-.4 1.7.2 1.4 1.6l-3.2 15c-.2 1.1-.9 1.4-1.9.8l-5.3-4-2.6 2.5c-.3.3-.5.5-1 .5l.4-5.4 9.8-8c.4-.4.1-.6-.4-.3L5.7 13.2 2 12c-1-.3-1-1 .4-1.4Z"/>
+          </svg>
+        </a>
+      </section>
+
+      <form id="application-form" class="application-form" hidden>
+        <div class="form-heading">
+          <span class="step-number">01</span>
+          <div>
+            <h2 data-i18n="formTitle">Ariza ma’lumotlari</h2>
+            <p data-i18n="formHint">Barcha maydonlarni to‘ldiring</p>
+          </div>
+        </div>
+
+        <div class="fields-grid">
+          <label>
+            <span data-i18n="firstName">Ism</span>
+            <input name="firstName" autocomplete="given-name" maxlength="80" required />
+          </label>
+          <label>
+            <span data-i18n="lastName">Familiya</span>
+            <input name="lastName" autocomplete="family-name" maxlength="80" required />
+          </label>
+          <label>
+            <span data-i18n="age">Yosh</span>
+            <input name="age" type="number" inputmode="numeric" min="1" max="120" required />
+          </label>
+          <label>
+            <span data-i18n="gender">Jins</span>
+            <select name="gender" required>
+              <option value="" data-i18n="choose">Tanlang</option>
+              <option value="male" data-i18n="male">Erkak</option>
+              <option value="female" data-i18n="female">Ayol</option>
+            </select>
+          </label>
+          <label class="full-width">
+            <span data-i18n="course">Kurs</span>
+            <select name="course" id="course-select" required></select>
+          </label>
+          <label class="full-width">
+            <span data-i18n="phone">Telefon raqami</span>
+            <input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="25" placeholder="+998 90 123 45 67" required />
+          </label>
+        </div>
+
+        <p class="privacy-note"><span aria-hidden="true">🔒</span><span data-i18n="privacy">Ma’lumotlar faqat arizangiz bo‘yicha bog‘lanish uchun ishlatiladi.</span></p>
+        <button id="submit-button" class="submit-button" type="submit">
+          <span data-i18n="submit">Arizani yuborish</span><span aria-hidden="true">→</span>
+        </button>
+        <p id="status-message" class="status-message" role="status" aria-live="polite"></p>
+      </form>
+
+      <section id="success-card" class="success-card" hidden>
+        <div class="success-icon" aria-hidden="true">✓</div>
+        <h2 data-i18n="successTitle">Arizangiz yuborildi!</h2>
+        <p data-i18n="successText">Administratorlar 24 soat ichida siz bilan bog‘lanishadi.</p>
+        <button id="close-button" class="close-button" type="button" data-i18n="close">Yopish</button>
+      </section>
+
+      <footer>LANGBRIDGE <span>·</span> LEARN. GROW. GO FURTHER.</footer>
+    </main>
+  </body>
+</html>
